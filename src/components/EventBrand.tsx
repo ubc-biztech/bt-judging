@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { EVENT, getEventInitials, isProductPlus } from "@/lib/event";
+import { EVENT, getEventInitials, isKickStart, isProductPlus } from "@/lib/event";
 
 export default function EventBrand({
   name,
@@ -20,7 +20,20 @@ export default function EventBrand({
       : eventID === "hellohacks"
         ? "/hh.svg"
         : "");
-  if (!src || failed === src)
+  if (!src || failed === src) {
+    if (isKickStart(eventID)) {
+      return (
+        <span className="kickstart-brand" role="img" aria-label={name}>
+          <span className="kickstart-wordmark" aria-hidden="true">
+            <span>Kick</span>
+            {/* The Figma mark overlaps the two halves of the wordmark. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/kickstart/mark.svg" alt="" />
+            <span>Start</span>
+          </span>
+        </span>
+      );
+    }
     return (
       <span
         aria-hidden="true"
@@ -29,6 +42,7 @@ export default function EventBrand({
         {getEventInitials(name)}
       </span>
     );
+  }
   // Event images are public uploads; native images also support existing external URLs.
   return (
     // eslint-disable-next-line @next/next/no-img-element

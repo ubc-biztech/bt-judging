@@ -12,8 +12,10 @@ import {
   FALLBACK_EVENT_ID,
   DEFAULT_EVENT_ID,
   eventKey,
+  fallbackEventName,
   initializeEvent,
   parseEventKey,
+  isKickStart,
   isProductPlus,
 } from "@/lib/event";
 import { getSession } from "@/lib/session";
@@ -95,7 +97,9 @@ export default function EventProvider({ children }: { children: ReactNode }) {
       initializeEvent(key);
       document.documentElement.dataset.eventTheme = isProductPlus()
         ? "product-plus"
-        : "default";
+        : isKickStart()
+          ? "kickstart"
+          : "default";
       sessionStorage.setItem(TAB_EVENT, key);
       setCatalog(next);
       setReady(true);
@@ -137,7 +141,9 @@ export function EventPicker({ disabled = false }: { disabled?: boolean }) {
           onChange={(e) => switchEvent(e.target.value)}
         >
           {!events.some((e) => eventKey(e) === EVENT_ID) && (
-            <option value={EVENT_ID}>{EVENT_ID}</option>
+            <option value={EVENT_ID}>
+              {isKickStart() ? fallbackEventName() : EVENT_ID}
+            </option>
           )}
           {events.map((e) => (
             <option key={eventKey(e)} value={eventKey(e)}>

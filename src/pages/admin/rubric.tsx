@@ -4,7 +4,7 @@ import Layout from "@/components/Layout";
 import RoleGate from "@/components/RoleGate";
 import { Status } from "@/components/Feedback";
 import { JUDGING_ROUNDS, type JudgingRound, normalizeRubric, rubricForRound, roundScoringLocked, rubricTotalMax } from "@/lib/judging";
-import { isProductPlus, roundLabel } from "@/lib/event";
+import { isKickStart, isProductPlus, roundLabel } from "@/lib/event";
 import {
   PRODUCT_PLUS_RUBRIC,
   scaleProductRubric,
@@ -18,6 +18,25 @@ import {
   listReviews,
   errorMessage,
 } from "@/lib/bt";
+
+function initialRubric(round: JudgingRound): Rubric {
+  if (isProductPlus()) {
+    return scaleProductRubric({
+      ...PRODUCT_PLUS_RUBRIC,
+      name: `Product+ · ${roundLabel(round)}`,
+    });
+  }
+  if (isKickStart()) {
+    return {
+      name: `KickStart · ${roundLabel(round)}`,
+      scaleMax: 1,
+      scoreMode: "points",
+      criteria: [],
+    };
+  }
+  return normalizeRubric(null);
+}
+
 export default function RubricPage() {
   return (
     <RoleGate allow={["admin"]}>
@@ -60,10 +79,9 @@ function Page() {
       const nextLocks = { prelim: false, finals: false };
       for (const r of JUDGING_ROUNDS) {
         const existing = rubricForRound(doc, r);
-        nextDrafts[r] = existing ?? (product
-          ? scaleProductRubric({ ...PRODUCT_PLUS_RUBRIC, name: `Product+ · ${roundLabel(r)}` })
-          : normalizeRubric(null));
-        nextSaved[r] = existing ? JSON.stringify(existing) : "";
+        const draft = existing ?? initialRubric(r);
+        nextDrafts[r] = draft;
+        nextSaved[r] = existing || isKickStart() ? JSON.stringify(draft) : "";
         nextLocks[r] = roundScoringLocked(doc?.settings.phase ?? "submission", reviews, r);
       }
       setSupported(doc?.roundRubrics !== undefined);
@@ -73,7 +91,7 @@ function Page() {
     } catch (e) {
       setError(errorMessage(e));
     }
-  }, [product]);
+  }, []);
   useEffect(() => {
     void load();
   }, [load]);
@@ -146,10 +164,16 @@ function Page() {
       </div>
       {!supported && <Status error="Round rubrics need the backend update before they can be saved." />}
       <p className="text-sm text-[var(--ink-3)]">
-        {rubric.criteria.length} criteria ·{" "}
-        {product
-          ? "Each out of 10 · Weighted total out of 100"
-          : `${rubricTotalMax(rubric)} points total`}
+        {isKickStart() && !rubric.criteria.length ? (
+          "Add the official KickStart criteria and point values for this round."
+        ) : (
+          <>
+            {rubric.criteria.length} criteria ·{" "}
+            {product
+              ? "Each out of 10 · Weighted total out of 100"
+              : `${rubricTotalMax(rubric)} points total`}
+          </>
+        )}
       </p>
       {scoringLocked && (
         <p role="status" className="text-sm text-[var(--ink-3)]">
@@ -305,7 +329,7 @@ function Page() {
                 onClick={() => {
                   if (confirm(`Discard ${roundLabel(round).toLowerCase()} changes?`)) {
                     if (saved[round]) setRubric(JSON.parse(saved[round]));
-                    else setRubric(product ? scaleProductRubric({ ...PRODUCT_PLUS_RUBRIC, name: `Product+ · ${roundLabel(round)}` }) : normalizeRubric(null));
+                    else setRubric(initialRubric(round));
                   }
                 }}
               >

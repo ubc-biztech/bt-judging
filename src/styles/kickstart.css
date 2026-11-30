@@ -1,0 +1,67 @@
+/* KickStart Figma references: wordmark 2166:331, colors and type 2166:5320. */
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("/kickstart/instrument-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root[data-event-theme="kickstart"] {
+  --paper: #f4f8fc;
+  --surface-2: #eaf2f9;
+  --ink: #0b1120;
+  --ink-2: #263a53;
+  --ink-3: #4b6078;
+  --ink-4: #566c82;
+  --line: #cad9e8;
+  --line-2: #dce6f1;
+  --blue: #00658e;
+  --blue-2: #004a6c;
+}
+
+[data-event-theme="kickstart"] body {
+  font-family: "Instrument Sans", system-ui, sans-serif;
+}
+
+[data-event-theme="kickstart"] :is(a[aria-current="page"], .bg-cyan-300\/10, .bg-blue-500\/10) {
+  background-color: #e0f2fa;
+}
+
+[data-event-theme="kickstart"] :is(.text-blue-600, .text-blue-500) {
+  color: var(--blue);
+}
+
+[data-event-theme="kickstart"] .border-blue-500 {
+  border-color: var(--blue);
+}
+
+[data-event-theme="kickstart"] :is(input, select, textarea):focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 1px var(--blue);
+}
+
+.kickstart-brand {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #0b1120;
+  color: #e6ebf6;
+}
+
+.kickstart-wordmark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  font: 700 23px/1 "Instrument Sans", system-ui, sans-serif;
+}
+
+.kickstart-wordmark img {
+  position: absolute;
+  top: 0;
+  left: 41px;
+}
