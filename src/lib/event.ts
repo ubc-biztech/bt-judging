@@ -1,5 +1,10 @@
 export const DEFAULT_EVENT_ID = "hellohacks-2026";
 export const DEFAULT_EVENT_NAME = "HelloHacks 2026";
+export const KICKSTART = {
+  eventID: "kickstart",
+  year: 2026,
+  eventName: "KickStart 2026",
+};
 
 /**
  * The event this deployment judges, as the BizTech API keys it: (slug, year).
@@ -33,11 +38,12 @@ export function initializeEvent(key: string) {
   EVENT = parsed;
 }
 export function fallbackEventName() {
-  return EVENT_ID === DEFAULT_EVENT_ID
-    ? DEFAULT_EVENT_NAME
-    : `${EVENT.id.replace(/-/g, " ")} ${EVENT.year}`;
+  if (EVENT_ID === DEFAULT_EVENT_ID) return DEFAULT_EVENT_NAME;
+  if (isKickStart()) return `KickStart ${EVENT.year}`;
+  return `${EVENT.id.replace(/-/g, " ")} ${EVENT.year}`;
 }
 
+export const isKickStart = (id = EVENT.id) => id === KICKSTART.eventID;
 export const isProductPlus = (id = EVENT.id) => id === "product-plus";
 
 // Keep the API's round keys stable. Product+ uses its first round for semifinals.

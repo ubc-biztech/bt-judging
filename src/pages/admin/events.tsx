@@ -5,7 +5,14 @@ import EventBrand from "@/components/EventBrand";
 import { switchEvent, useEvents } from "@/components/EventProvider";
 import { Status, CopyButton } from "@/components/Feedback";
 import { bt, errorMessage } from "@/lib/bt";
-import { EVENT_ID, eventKey, isProductPlus, roundLabel } from "@/lib/event";
+import {
+  EVENT_ID,
+  KICKSTART,
+  eventKey,
+  isKickStart,
+  isProductPlus,
+  roundLabel,
+} from "@/lib/event";
 import {
   PRODUCT_PLUS_ID,
   PRODUCT_PLUS_NAME,
@@ -40,6 +47,9 @@ function Page() {
   const defaultKey = catalog?.defaultEvent
     ? eventKey(catalog.defaultEvent)
     : "";
+  const kickStartExists = catalog?.events.some(
+    (event) => eventKey(event) === eventKey(KICKSTART),
+  );
   async function create(e: React.FormEvent) {
     e.preventDefault();
     if (busy) return;
@@ -76,7 +86,7 @@ function Page() {
       document
         .querySelectorAll('[data-unsaved="true"]')
         .forEach((el) => el.setAttribute("data-unsaved", "false"));
-      switchEvent(eventKey({ eventID, year }), "/admin");
+      switchEvent(key, isKickStart(eventID) ? "/admin/rubric" : "/admin");
     } catch (e) {
       setError(errorMessage(e));
       setBusy(false);
@@ -184,18 +194,32 @@ function Page() {
         className="mt-8 rounded-xl border border-white/10 p-5"
       >
         <h2 className="text-xl font-semibold">Create event</h2>
-        <button
-          type="button"
-          className="ux-secondary mt-4"
-          disabled={busy || !!createdKey}
-          onClick={() => {
-            setName(PRODUCT_PLUS_NAME);
-            setId(PRODUCT_PLUS_ID);
-            setYear(2026);
-          }}
-        >
-          Use Product+ 2026 preset
-        </button>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button
+            type="button"
+            className="ux-secondary"
+            disabled={busy || !!createdKey}
+            onClick={() => {
+              setName(PRODUCT_PLUS_NAME);
+              setId(PRODUCT_PLUS_ID);
+              setYear(2026);
+            }}
+          >
+            Use Product+ 2026 preset
+          </button>
+          <button
+            type="button"
+            className="ux-secondary"
+            disabled={busy || !!createdKey || kickStartExists}
+            onClick={() => {
+              setName(KICKSTART.eventName);
+              setId(KICKSTART.eventID);
+              setYear(KICKSTART.year);
+            }}
+          >
+            Use KickStart 2026 preset
+          </button>
+        </div>
         <fieldset disabled={busy} className="mt-5 space-y-4">
           <div className="grid gap-4 sm:grid-cols-[1fr_8rem]">
             <label className="ux-label">
